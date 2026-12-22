@@ -147,8 +147,9 @@ export function renderMatchScreen(state) {
         (field) => field.isRequired && !state.mapping[field.key]
     );
 
-    document.querySelector('#match-intro').textContent =
-        'The likely matches are filled in. To change one, drag a column across or use the list.';
+    document.querySelector('#match-intro').textContent = state.appliedTemplate
+        ? `These columns match your saved "${state.appliedTemplate}" file, so it's been filled in for you.`
+        : 'The likely matches are filled in. To change one, drag a column across or use the list.';
 
     columnList.replaceChildren(...state.headers.map((header) => createColumnCard(state, header)));
     // Dropping a column back on its own list unmatches it

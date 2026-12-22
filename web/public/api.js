@@ -40,3 +40,11 @@ export async function recheckProducts(fields, products) {
 export async function exportCsv(fields, products) {
     return (await postJson('/api/export', { fields, products })).blob();
 }
+
+export async function getTemplates() {
+    return (await sendRequest('/api/templates')).json();
+}
+
+export async function saveTemplate(name, mapping) {
+    return (await postJson('/api/templates', { name, mapping })).json();
+}

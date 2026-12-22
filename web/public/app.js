@@ -1,4 +1,4 @@
-import { analyseFile, cleanRows, exportCsv } from './api.js';
+import { analyseFile, cleanRows, exportCsv, getTemplates, saveTemplate } from './api.js';
 import { countLabel } from './helpers.js';
 import { renderMatchScreen } from './matchScreen.js';
 import { countProblemProducts, getReadyProducts, renderReviewScreen } from './reviewScreen.js';
@@ -7,6 +7,9 @@ const errorMessage = document.querySelector('#error-message');
 const fileInput = document.querySelector('#file-input');
 const dropArea = document.querySelector('#drop-area');
 const dropTitle = document.querySelector('#drop-title');
+const templateForm = document.querySelector('#template-form');
+const templateNameInput = document.querySelector('#template-name');
+const templateStatus = document.querySelector('#template-status');
 
 let state = {};
 let isUploading = false;
@@ -56,6 +59,13 @@ async function runWithButton(button, action) {
     }
 }
 
+function findMatchingTemplate(templates, headers) {
+    // The newest template is last, so search backwards to prefer it
+    return templates.findLast((template) => (
+        Object.values(template.mapping).filter(Boolean).every((header) => headers.includes(header))
+    ));
+}
+
 async function openFile(file) {
     if (!file || isUploading) {
         return;
@@ -66,15 +76,19 @@ async function openFile(file) {
     dropTitle.textContent = `Reading ${file.name}`;
 
     try {
-        const analysis = await analyseFile(file);
+        const [analysis, templates] = await Promise.all([analyseFile(file), getTemplates()]);
+        const template = findMatchingTemplate(templates, analysis.headers);
 
         state = {
             fileName: file.name,
             headers: analysis.headers,
             rows: analysis.rows,
             firstRowNumber: analysis.first_row_number,
-            mapping: { ...analysis.suggested_mapping },
+            mapping: { ...(template?.mapping ?? analysis.suggested_mapping) },
+            appliedTemplate: template?.name ?? '',
         };
+        templateNameInput.value = state.appliedTemplate;
+        templateStatus.textContent = '';
         renderMatchScreen(state);
         showScreen('match');
     } catch (error) {
@@ -165,5 +179,14 @@ document.querySelector('#start-again-button').addEventListener('click', () => sh
 for (const backButton of document.querySelectorAll('[data-go-to]')) {
     backButton.addEventListener('click', () => showScreen(backButton.dataset.goTo));
 }
+
+templateForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    templateStatus.textContent = '';
+    runWithButton(templateForm.querySelector('button'), async () => {
+        const template = await saveTemplate(templateNameInput.value, state.mapping);
+        templateStatus.textContent = `Saved as "${template.name}".`;
+    });
+});
 
 showScreen('upload');
