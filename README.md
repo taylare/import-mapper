@@ -9,3 +9,17 @@ Browser  ->  Node + Express (web/)  ->  Python + FastAPI (python-service/)
              pages, uploads,            reads the CSV, suggests matches,
              templates, export          cleans and checks the products
 ```
+
+## Run it
+
+You need Python 3.11 or newer.
+
+**Python service**
+
+```bash
+cd python-service
+python3 -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn main:app --port 8000
+```
