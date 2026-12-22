@@ -15,8 +15,24 @@ async function sendRequest(url, options) {
     return response;
 }
 
+function postJson(url, body) {
+    return sendRequest(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+}
+
 export async function analyseFile(file) {
     const formData = new FormData();
     formData.append('file', file);
     return (await sendRequest('/api/analyse', { method: 'POST', body: formData })).json();
+}
+
+export async function cleanRows(cleanRequest) {
+    return (await postJson('/api/clean', cleanRequest)).json();
+}
+
+export async function recheckProducts(fields, products) {
+    return (await postJson('/api/recheck', { fields, products })).json();
 }

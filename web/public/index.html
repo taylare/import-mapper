@@ -65,6 +65,27 @@
             <div class="screen-actions">
                 <button type="button" class="btn btn-quiet" data-go-to="upload">Use a different file</button>
                 <span class="action-status" id="match-status" role="status"></span>
+                <button type="button" class="btn btn-primary" id="clean-button">Clean and review</button>
+            </div>
+        </section>
+
+        <section id="screen-review" class="screen" hidden>
+            <h1 tabindex="-1">Review the products</h1>
+            <dl class="summary-tiles" id="review-summary" role="status">
+                <div class="is-ready"><dt>Ready to export</dt><dd id="ready-count"></dd></div>
+                <div class="is-problem"><dt>Need fixing</dt><dd id="problem-count"></dd></div>
+                <div><dt>Duplicate or empty, removed</dt><dd id="removed-count"></dd></div>
+            </dl>
+            <div class="panel review-table-wrap">
+                <table class="review-table">
+                    <thead id="review-head"></thead>
+                    <tbody id="review-body"></tbody>
+                </table>
+            </div>
+            <button type="button" class="btn btn-quiet mt-3" id="show-more" hidden></button>
+            <div class="screen-actions">
+                <button type="button" class="btn btn-quiet" data-go-to="match">Back to matching</button>
+                <span class="action-status"></span>
             </div>
         </section>
     </main>

@@ -3,6 +3,7 @@ import { PRODUCT_FIELDS, createElement } from './helpers.js';
 const columnList = document.querySelector('#column-list');
 const fieldSlots = document.querySelector('#field-slots');
 const matchStatus = document.querySelector('#match-status');
+const cleanButton = document.querySelector('#clean-button');
 const matchBoard = document.querySelector('#match-board');
 const matchLines = document.querySelector('#match-lines');
 
@@ -155,6 +156,7 @@ export function renderMatchScreen(state) {
 
     fieldSlots.replaceChildren(...PRODUCT_FIELDS.map((field) => createFieldSlot(state, field)));
 
+    cleanButton.disabled = missingFields.length > 0;
     drawMatchLines();
     matchStatus.textContent = missingFields.length > 0
         ? `Still to match: ${missingFields.map((field) => field.label).join(', ')}`

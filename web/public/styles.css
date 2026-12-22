@@ -146,6 +146,35 @@ h2 { margin-bottom: 1rem; font-size: 1.25rem; }
 .match-lines path { fill: none; stroke: var(--field-colour); stroke-width: 3; }
 .match-lines circle { fill: #fff; stroke: var(--field-colour); stroke-width: 3; }
 
+/* Review */
+.summary-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.summary-tiles > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 1.1rem 1.5rem; border-radius: 24px; background: #fff; }
+.summary-tiles .is-ready { background: var(--price-tint); }
+.summary-tiles .is-problem { background: var(--problem-tint); }
+.summary-tiles .is-clear { background: #fff; }
+.summary-tiles dt { font-weight: 500; }
+.summary-tiles dd { margin: 0; font-family: var(--display-font); font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; }
+.review-table-wrap { max-height: 70vh; padding: 0 0.75rem 0.75rem; overflow: auto; }
+.review-table { width: 100%; min-width: 760px; }
+.review-table th { position: sticky; top: 0; z-index: 1; padding: 1rem 0.35rem 0.75rem; background: #fff; font-weight: 600; white-space: nowrap; }
+.review-table th span { display: block; padding: 0.4rem 0.9rem; border-radius: 99px; background: var(--field-tint, transparent); }
+.review-table td { padding: 0.35rem; vertical-align: top; }
+.review-table tbody tr:hover td { background: #f8f9fe; }
+.review-table td:nth-child(-n + 2) { width: 1%; padding: 0.85rem 1.25rem; }
+.review-table td:nth-child(2) { color: var(--quiet-ink); font-variant-numeric: tabular-nums; }
+.review-table .cell-sku { width: 20%; }
+.review-table .cell-price, .review-table .cell-stock { width: 18%; }
+.review-table .is-excluded { opacity: 0.5; }
+.review-table .form-check-input { width: 1.35rem; height: 1.35rem; margin: 0; border-radius: 8px; }
+.form-check-input:checked { border-color: var(--accent); background-color: var(--accent); }
+.cell-input { width: 100%; min-height: 44px; padding: 0.4rem 0.9rem; border: 0; border-radius: 12px; background: transparent; color: inherit; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cell-input:hover { background: #eceffb; }
+.cell-input[aria-invalid="true"] { background: var(--problem-tint); }
+.cell-input:focus { outline: 3px solid var(--accent); background: #fff; }
+/* pre-wrap shows the extra spaces that were removed, otherwise both versions look the same */
+.cell-note { display: block; margin-top: -0.3rem; padding: 0 0.9rem 0.2rem; color: var(--quiet-ink); font-size: 0.85rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.cell-note.is-problem { margin-top: 0.25rem; color: var(--problem); font-weight: 600; }
+
 @media (max-width: 767px) {
     .steps { width: 100%; justify-content: space-between; }
     .steps li { padding-inline: 0.8rem; font-size: 0.92rem; }
@@ -159,6 +188,9 @@ h2 { margin-bottom: 1rem; font-size: 1.25rem; }
     .action-status:empty { display: none; }
     /* The lists are stacked here, so lines would run across the cards */
     .match-lines { display: none; }
+    .summary-tiles { gap: 0.5rem; }
+    .summary-tiles > div { padding: 0.9rem 1rem; }
+    .summary-tiles dt { font-size: 0.85rem; line-height: 1.25; }
 }
 
 @media (prefers-reduced-motion: reduce) {

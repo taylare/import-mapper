@@ -1,5 +1,6 @@
-import { analyseFile } from './api.js';
+import { analyseFile, cleanRows } from './api.js';
 import { renderMatchScreen } from './matchScreen.js';
+import { renderReviewScreen } from './reviewScreen.js';
 
 const errorMessage = document.querySelector('#error-message');
 const fileInput = document.querySelector('#file-input');
@@ -41,6 +42,19 @@ function showScreen(screenName) {
     document.querySelector(`#screen-${screenName} h1`).focus();
 }
 
+async function runWithButton(button, action) {
+    button.disabled = true;
+    showError('');
+
+    try {
+        await action();
+    } catch (error) {
+        showError(error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
 async function openFile(file) {
     if (!file || isUploading) {
         return;
@@ -72,6 +86,23 @@ async function openFile(file) {
     }
 }
 
+async function cleanAndReview() {
+    const result = await cleanRows({
+        headers: state.headers,
+        rows: state.rows,
+        mapping: state.mapping,
+        first_row_number: state.firstRowNumber,
+    });
+
+    state.fields = result.fields;
+    state.removed = result.removed;
+    state.products = result.products.map((product) => ({ ...product, isIncluded: true }));
+    state.productsByRow = new Map(state.products.map((product) => [product.row_number, product]));
+    state.pendingRecheck = null;
+    renderReviewScreen(state, showError);
+    showScreen('review');
+}
+
 fileInput.addEventListener('change', () => openFile(fileInput.files[0]));
 
 dropArea.addEventListener('dragover', (event) => {
@@ -85,6 +116,9 @@ dropArea.addEventListener('drop', (event) => {
     openFile(event.dataTransfer.files[0]);
 });
 
+document.querySelector('#clean-button').addEventListener('click', (event) => {
+    runWithButton(event.currentTarget, cleanAndReview);
+});
 
 for (const backButton of document.querySelectorAll('[data-go-to]')) {
     backButton.addEventListener('click', () => showScreen(backButton.dataset.goTo));
