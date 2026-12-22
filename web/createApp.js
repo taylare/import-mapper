@@ -2,6 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import multer from 'multer';
 import { buildCsv } from './csvWriter.js';
+import { createTemplateStore } from './templateStore.js';
 
 const PRODUCT_FIELDS = ['sku', 'name', 'price', 'stock'];
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -13,7 +14,8 @@ class UserFacingError extends Error {
     }
 }
 
-export function createApp({ pythonServiceUrl }) {
+export function createApp({ pythonServiceUrl, templatesFile }) {
+    const templateStore = createTemplateStore(templatesFile);
     const upload = multer({
         storage: multer.memoryStorage(),
         limits: { fileSize: MAX_FILE_BYTES },
@@ -71,6 +73,28 @@ export function createApp({ pythonServiceUrl }) {
 
     app.post('/api/clean', forwardJson('/clean'));
     app.post('/api/recheck', forwardJson('/recheck'));
+
+    app.get('/api/templates', async (request, response) => {
+        response.json(await templateStore.listTemplates());
+    });
+
+    app.post('/api/templates', async (request, response) => {
+        const templateName = String(request.body?.name ?? '').trim().slice(0, 60);
+        const requestedMapping = request.body?.mapping ?? {};
+
+        if (!templateName) {
+            throw new UserFacingError(400, 'Give the template a name.');
+        }
+
+        // Copying only known fields keeps unexpected data out of the saved file
+        const mapping = Object.fromEntries(PRODUCT_FIELDS.map((field) => [
+            field,
+            typeof requestedMapping[field] === 'string' ? requestedMapping[field] : null,
+        ]));
+
+        await templateStore.saveTemplate({ name: templateName, mapping });
+        response.status(201).json({ name: templateName, mapping });
+    });
 
     app.post('/api/export', (request, response) => {
         const { fields, products } = request.body ?? {};
