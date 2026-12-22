@@ -57,3 +57,14 @@ test('asks for a file when none was sent', async () => {
     const response = await fetch(`${appUrl}/api/analyse`, { method: 'POST', body: new FormData() });
     assert.equal(response.status, 400);
 });
+
+test('exports only known product fields', async () => {
+    const exportProducts = (fields) => fetch(`${appUrl}/api/export`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fields, products: [{ sku: 'A1', secret: 'x' }] }),
+    });
+
+    assert.equal(await (await exportProducts(['sku'])).text(), 'sku\r\nA1\r\n');
+    assert.equal((await exportProducts(['secret'])).status, 400);
+});

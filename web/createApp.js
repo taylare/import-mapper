@@ -1,7 +1,9 @@
 import express from 'express';
 import helmet from 'helmet';
 import multer from 'multer';
+import { buildCsv } from './csvWriter.js';
 
+const PRODUCT_FIELDS = ['sku', 'name', 'price', 'stock'];
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 class UserFacingError extends Error {
@@ -24,6 +26,8 @@ export function createApp({ pythonServiceUrl }) {
             directives: { upgradeInsecureRequests: null },
         },
     }));
+    // Rows travel back as JSON, which takes more space than the original CSV
+    app.use(express.json({ limit: '25mb' }));
 
     async function callPythonService(endpoint, requestOptions) {
         let response;
@@ -46,6 +50,15 @@ export function createApp({ pythonServiceUrl }) {
         return responseBody;
     }
 
+    function forwardJson(endpoint) {
+        return async (request, response) => {
+            response.json(await callPythonService(endpoint, {
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(request.body),
+            }));
+        };
+    }
+
     app.post('/api/analyse', upload.single('file'), async (request, response) => {
         if (!request.file) {
             throw new UserFacingError(400, 'Choose a CSV file first.');
@@ -54,6 +67,21 @@ export function createApp({ pythonServiceUrl }) {
         const formData = new FormData();
         formData.append('file', new Blob([request.file.buffer]), 'supplier.csv');
         response.json(await callPythonService('/analyse', { body: formData }));
+    });
+
+    app.post('/api/clean', forwardJson('/clean'));
+    app.post('/api/recheck', forwardJson('/recheck'));
+
+    app.post('/api/export', (request, response) => {
+        const { fields, products } = request.body ?? {};
+        const hasValidFields = Array.isArray(fields) && fields.length > 0
+            && fields.every((field) => PRODUCT_FIELDS.includes(field));
+
+        if (!hasValidFields || !Array.isArray(products) || products.length === 0) {
+            throw new UserFacingError(400, 'There are no products to export.');
+        }
+
+        response.type('text/csv').send(buildCsv(fields, products));
     });
 
     // Express recognises error handlers by their four parameters, so this one has to stay
