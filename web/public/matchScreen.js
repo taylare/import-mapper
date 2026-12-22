@@ -3,6 +3,8 @@ import { PRODUCT_FIELDS, createElement } from './helpers.js';
 const columnList = document.querySelector('#column-list');
 const fieldSlots = document.querySelector('#field-slots');
 const matchStatus = document.querySelector('#match-status');
+const matchBoard = document.querySelector('#match-board');
+const matchLines = document.querySelector('#match-lines');
 
 function createColumnSamples(state, header) {
     const columnIndex = state.headers.indexOf(header);
@@ -101,6 +103,44 @@ function createFieldSlot(state, field) {
     return slot;
 }
 
+function drawMatchLines() {
+    const boardBox = matchBoard.getBoundingClientRect();
+    const lineShapes = [];
+
+    for (const card of columnList.querySelectorAll('[data-field]')) {
+        const slot = fieldSlots.querySelector(`[data-field="${card.dataset.field}"]`);
+        const cardBox = card.getBoundingClientRect();
+        const slotBox = slot.getBoundingClientRect();
+        const startX = cardBox.right - boardBox.left;
+        const startY = cardBox.top + cardBox.height / 2 - boardBox.top;
+        const endX = slotBox.left - boardBox.left;
+        const endY = slotBox.top + slotBox.height / 2 - boardBox.top;
+        const middleX = (startX + endX) / 2;
+        const linePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+
+        linePath.dataset.field = card.dataset.field;
+        linePath.setAttribute(
+            'd',
+            `M ${startX} ${startY} C ${middleX} ${startY}, ${middleX} ${endY}, ${endX} ${endY}`
+        );
+        lineShapes.push(linePath);
+
+        for (const [dotX, dotY] of [[startX, startY], [endX, endY]]) {
+            const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            dot.dataset.field = card.dataset.field;
+            dot.setAttribute('cx', dotX);
+            dot.setAttribute('cy', dotY);
+            dot.setAttribute('r', 6);
+            lineShapes.push(dot);
+        }
+    }
+
+    matchLines.replaceChildren(...lineShapes);
+}
+
+// Also runs when the screen first appears, because hidden elements have no positions to measure
+new ResizeObserver(drawMatchLines).observe(matchBoard);
+
 export function renderMatchScreen(state) {
     const missingFields = PRODUCT_FIELDS.filter(
         (field) => field.isRequired && !state.mapping[field.key]
@@ -115,6 +155,7 @@ export function renderMatchScreen(state) {
 
     fieldSlots.replaceChildren(...PRODUCT_FIELDS.map((field) => createFieldSlot(state, field)));
 
+    drawMatchLines();
     matchStatus.textContent = missingFields.length > 0
         ? `Still to match: ${missingFields.map((field) => field.label).join(', ')}`
         : '';
