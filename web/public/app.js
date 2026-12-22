@@ -1,11 +1,12 @@
 import { analyseFile } from './api.js';
-import { countLabel } from './helpers.js';
+import { renderMatchScreen } from './matchScreen.js';
 
 const errorMessage = document.querySelector('#error-message');
 const fileInput = document.querySelector('#file-input');
 const dropArea = document.querySelector('#drop-area');
 const dropTitle = document.querySelector('#drop-title');
 
+let state = {};
 let isUploading = false;
 
 function showError(message) {
@@ -52,9 +53,15 @@ async function openFile(file) {
     try {
         const analysis = await analyseFile(file);
 
-        document.querySelector('#upload-result').textContent = `Found ${
-            countLabel(analysis.headers.length, 'column')
-        } and ${countLabel(analysis.rows.length, 'row')}.`;
+        state = {
+            fileName: file.name,
+            headers: analysis.headers,
+            rows: analysis.rows,
+            firstRowNumber: analysis.first_row_number,
+            mapping: { ...analysis.suggested_mapping },
+        };
+        renderMatchScreen(state);
+        showScreen('match');
     } catch (error) {
         showError(error.message);
     } finally {
@@ -77,5 +84,10 @@ dropArea.addEventListener('drop', (event) => {
     dropArea.classList.remove('is-dragging');
     openFile(event.dataTransfer.files[0]);
 });
+
+
+for (const backButton of document.querySelectorAll('[data-go-to]')) {
+    backButton.addEventListener('click', () => showScreen(backButton.dataset.goTo));
+}
 
 showScreen('upload');

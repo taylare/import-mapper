@@ -40,13 +40,31 @@
                     <span class="btn btn-primary">Choose a file</span>
                     <span class="drop-limits">Up to 5 MB and 5,000 rows</span>
                 </label>
-                <p class="upload-result" id="upload-result" role="status"></p>
             </div>
             <ul class="examples" aria-label="Examples of what gets cleaned">
                 <li data-field="name"><del>Cordless&nbsp;&nbsp;&nbsp;drill</del> <ins>Cordless drill</ins></li>
                 <li data-field="price"><del>$1,249.5</del> <ins>1249.50</ins></li>
                 <li data-field="stock"><del>6 pcs</del> <ins>6</ins></li>
             </ul>
+        </section>
+
+        <section id="screen-match" class="screen" hidden>
+            <h1 tabindex="-1">Match the columns</h1>
+            <p class="intro" id="match-intro"></p>
+            <div class="panel match-board" id="match-board">
+                <div>
+                    <h2>In their file</h2>
+                    <div class="column-list" id="column-list"></div>
+                </div>
+                <div>
+                    <h2>In your products</h2>
+                    <div id="field-slots"></div>
+                </div>
+            </div>
+            <div class="screen-actions">
+                <button type="button" class="btn btn-quiet" data-go-to="upload">Use a different file</button>
+                <span class="action-status" id="match-status" role="status"></span>
+            </div>
         </section>
     </main>
 
