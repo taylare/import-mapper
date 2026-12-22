@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Match, check and clean supplier CSVs before you import them.">
+    <title>Import Mapper</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/vendor/fonts/bricolage-grotesque/index.css">
+    <link rel="stylesheet" href="/vendor/fonts/instrument-sans/index.css">
+    <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="page-width">
+            <span class="site-name">Import Mapper</span>
+            <ol class="steps" id="steps" aria-label="Progress">
+                <li data-step="upload">Upload</li>
+                <li data-step="match">Match</li>
+                <li data-step="review">Review</li>
+                <li data-step="export">Export</li>
+            </ol>
+        </div>
+    </header>
+
+    <main class="page-width">
+        <div class="alert alert-danger" id="error-message" role="alert" hidden></div>
+
+        <section id="screen-upload" class="screen">
+            <div class="upload-intro">
+                <h1 tabindex="-1">Messy supplier files, sorted</h1>
+                <p class="intro">Match the columns, fix what's flagged, and download a CSV that's ready to import.</p>
+            </div>
+            <div class="panel upload-panel">
+                <label class="drop-area" id="drop-area">
+                    <input type="file" id="file-input" class="visually-hidden" accept=".csv,.tsv,.txt,text/csv">
+                    <svg class="drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0L7 10m5-5 5 5M5 19h14"/></svg>
+                    <span class="drop-title" id="drop-title">Drop your CSV here</span>
+                    <span class="btn btn-primary">Choose a file</span>
+                    <span class="drop-limits">Up to 5 MB and 5,000 rows</span>
+                </label>
+                <p class="upload-result" id="upload-result" role="status"></p>
+            </div>
+            <ul class="examples" aria-label="Examples of what gets cleaned">
+                <li data-field="name"><del>Cordless&nbsp;&nbsp;&nbsp;drill</del> <ins>Cordless drill</ins></li>
+                <li data-field="price"><del>$1,249.5</del> <ins>1249.50</ins></li>
+                <li data-field="stock"><del>6 pcs</del> <ins>6</ins></li>
+            </ul>
+        </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import path from 'node:path';
 import express from 'express';
 import helmet from 'helmet';
 import multer from 'multer';
@@ -6,6 +7,8 @@ import { createTemplateStore } from './templateStore.js';
 
 const PRODUCT_FIELDS = ['sku', 'name', 'price', 'stock'];
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const PUBLIC_FOLDER = path.join(import.meta.dirname, 'public');
+const PACKAGES_FOLDER = path.join(import.meta.dirname, 'node_modules');
 
 class UserFacingError extends Error {
     constructor(status, message) {
@@ -30,6 +33,9 @@ export function createApp({ pythonServiceUrl, templatesFile }) {
     }));
     // Rows travel back as JSON, which takes more space than the original CSV
     app.use(express.json({ limit: '25mb' }));
+    app.use(express.static(PUBLIC_FOLDER));
+    app.use('/vendor/bootstrap', express.static(path.join(PACKAGES_FOLDER, 'bootstrap', 'dist')));
+    app.use('/vendor/fonts', express.static(path.join(PACKAGES_FOLDER, '@fontsource-variable')));
 
     async function callPythonService(endpoint, requestOptions) {
         let response;

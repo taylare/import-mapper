@@ -1,0 +1,122 @@
+/* Each product field keeps one colour on every screen, so a column is easy to follow */
+:root {
+    --ink: #17152b;
+    --quiet-ink: #625f7a;
+    --accent: #3f4dff;
+    --accent-dark: #2b37d6;
+    --canvas: #eff1fc;
+    --field: #f3f4fb;
+    --problem: #c21f45;
+    --problem-tint: #ffe6eb;
+    --sku: #8b6cff;
+    --sku-tint: #ebe5ff;
+    --name: #1f9fef;
+    --name-tint: #d9f0ff;
+    --price: #12b07c;
+    --price-tint: #d3f6e7;
+    --stock: #ff9447;
+    --stock-tint: #ffe8d6;
+    --panel-shadow: 0 1px 2px rgb(40 40 110 / 5%), 0 24px 60px -24px rgb(40 40 110 / 22%);
+    --display-font: "Bricolage Grotesque Variable", sans-serif;
+    --bs-body-font-family: "Instrument Sans Variable", sans-serif;
+    --bs-body-color: var(--ink);
+    --bs-body-bg: var(--canvas);
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(48rem 34rem at 88% -8%, #ffdcc9 0%, transparent 70%),
+        radial-gradient(52rem 38rem at 4% 0%, #d5dcff 0%, transparent 70%),
+        var(--canvas) no-repeat;
+}
+
+/* Bootstrap sets display on some classes, which would otherwise beat the hidden attribute */
+[hidden] { display: none !important; }
+
+[data-field="sku"] { --field-colour: var(--sku); --field-tint: var(--sku-tint); }
+[data-field="name"] { --field-colour: var(--name); --field-tint: var(--name-tint); }
+[data-field="price"] { --field-colour: var(--price); --field-tint: var(--price-tint); }
+[data-field="stock"] { --field-colour: var(--stock); --field-tint: var(--stock-tint); }
+
+.page-width { width: 100%; max-width: 1180px; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.5rem); }
+.panel { border-radius: 28px; background: #fff; box-shadow: var(--panel-shadow); }
+.screen { padding-block: clamp(1.5rem, 4vw, 3rem) 2rem; }
+.alert { margin: 1rem 0 0; border: 0; border-radius: 18px; background: var(--problem-tint); color: var(--problem); font-weight: 500; }
+
+h1, h2, .site-name, .drop-title { font-family: var(--display-font); font-weight: 700; letter-spacing: -0.03em; }
+h1 { margin-bottom: 0.6rem; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.02; text-wrap: balance; }
+h1:focus { outline: none; }
+h2 { margin-bottom: 1rem; font-size: 1.25rem; }
+.intro { max-width: 56ch; margin-bottom: 1.75rem; color: var(--quiet-ink); font-size: 1.1rem; }
+
+/* Header */
+.site-header { padding-top: 1.25rem; }
+.site-header .page-width { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; }
+.site-name { font-size: 1.35rem; }
+.steps { display: flex; margin: 0; padding: 5px; border-radius: 99px; background: rgb(255 255 255 / 75%); color: var(--quiet-ink); font-weight: 500; list-style: none; }
+.steps li { padding: 0.45rem 1.1rem; border-radius: 99px; }
+.steps .is-done { color: var(--accent-dark); }
+.steps [aria-current] { background: var(--ink); color: #fff; }
+
+/* Buttons */
+.btn { --bs-btn-border-radius: 99px; --bs-btn-font-weight: 600; min-height: 48px; padding: 0.65rem 1.5rem; }
+.btn-primary {
+    --bs-btn-bg: var(--accent);
+    --bs-btn-border-color: var(--accent);
+    --bs-btn-hover-bg: var(--accent-dark);
+    --bs-btn-hover-border-color: var(--accent-dark);
+    --bs-btn-active-bg: var(--accent-dark);
+    --bs-btn-active-border-color: var(--accent-dark);
+    --bs-btn-disabled-bg: var(--accent);
+    --bs-btn-disabled-border-color: var(--accent);
+}
+.btn-lg { --bs-btn-border-radius: 99px; --bs-btn-font-size: 1.15rem; min-height: 58px; padding-inline: 2.25rem; }
+.btn-outline, .btn-quiet { background: var(--field); }
+.btn-outline:hover, .btn-quiet:hover { background: #e3e6f8; }
+.btn:focus-visible, .form-select:focus-visible, .form-control:focus-visible, .sample-offer button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+/* Upload */
+.upload-intro { text-align: center; }
+.upload-intro h1 { font-size: clamp(2.6rem, 7.5vw, 5rem); }
+.upload-intro .intro { margin-inline: auto; font-size: 1.2rem; text-wrap: balance; }
+.upload-panel { max-width: 760px; margin-inline: auto; padding: 14px; }
+.drop-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    min-height: 300px;
+    padding: 2rem 1rem;
+    border-radius: 18px;
+    background: var(--field);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 180ms;
+}
+.drop-area:hover, .drop-area.is-dragging { background: #e2e6ff; }
+.drop-area:focus-within { outline: 3px solid var(--accent); }
+.drop-icon { width: 60px; padding: 15px; border-radius: 20px; background: #fff; fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.2; transition: transform 180ms; }
+.drop-area.is-dragging .drop-icon { transform: translateY(-8px); }
+.drop-title { font-size: 1.7rem; line-height: 1.1; }
+.drop-limits { color: var(--quiet-ink); }
+.upload-result { margin: 1rem 0; font-weight: 600; text-align: center; }
+.examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.examples li { display: flex; align-items: center; gap: 0.7rem; padding: 0.4rem 0.4rem 0.4rem 1.1rem; border-radius: 99px; background: rgb(255 255 255 / 75%); }
+.examples del { color: var(--quiet-ink); }
+.examples ins { padding: 0.4rem 1rem; border-radius: 99px; background: var(--field-tint); font-weight: 600; text-decoration: none; }
+
+@media (max-width: 767px) {
+    .steps { width: 100%; justify-content: space-between; }
+    .steps li { padding-inline: 0.8rem; font-size: 0.92rem; }
+    .drop-area { min-height: 260px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

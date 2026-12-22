@@ -12,7 +12,7 @@ Browser  ->  Node + Express (web/)  ->  Python + FastAPI (python-service/)
 
 ## Run it
 
-You need Python 3.11 or newer.
+You need Node 20.11 or newer and Python 3.11 or newer. Use two terminals.
 
 **Python service**
 
@@ -23,3 +23,13 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn main:app --port 8000
 ```
+
+**Node app**
+
+```bash
+cd web
+npm install
+npm start
+```
+
+Open http://localhost:3000.
