@@ -1,6 +1,6 @@
 import pytest
 
-from product_cleaner import clean_price, clean_stock
+from product_cleaner import clean_price, clean_stock, recheck_products
 
 
 @pytest.mark.parametrize(
@@ -30,3 +30,9 @@ def test_clean_price(messy_price, expected_price):
 )
 def test_clean_stock(messy_stock, expected_stock):
     assert clean_stock(messy_stock) == expected_stock
+
+
+def test_repeated_skus_ignore_case():
+    products = [{"sku": sku, "name": "Bit", "price": "1"} for sku in ["AB-1", "ab-1", "AB-2"]]
+    results = recheck_products(["sku", "name", "price"], products)
+    assert ["sku" in result["issues"] for result in results] == [True, True, False]
