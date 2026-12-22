@@ -151,6 +151,16 @@ async function downloadCsv() {
     setTimeout(() => URL.revokeObjectURL(downloadLink.href), 10000);
 }
 
+async function openSampleFile() {
+    const response = await fetch('/samples/messy_supplier.csv');
+
+    if (!response.ok) {
+        throw new Error('The sample file could not be loaded.');
+    }
+
+    await openFile(new File([await response.blob()], 'messy_supplier.csv'));
+}
+
 fileInput.addEventListener('change', () => openFile(fileInput.files[0]));
 
 dropArea.addEventListener('dragover', (event) => {
@@ -175,6 +185,9 @@ document.querySelector('#download-button').addEventListener('click', (event) => 
     runWithButton(event.currentTarget, downloadCsv);
 });
 document.querySelector('#start-again-button').addEventListener('click', () => showScreen('upload'));
+document.querySelector('#sample-button').addEventListener('click', (event) => {
+    runWithButton(event.currentTarget, openSampleFile);
+});
 
 for (const backButton of document.querySelectorAll('[data-go-to]')) {
     backButton.addEventListener('click', () => showScreen(backButton.dataset.goTo));

@@ -105,6 +105,8 @@ h2 { margin-bottom: 1rem; font-size: 1.25rem; }
 .drop-area.is-dragging .drop-icon { transform: translateY(-8px); }
 .drop-title { font-size: 1.7rem; line-height: 1.1; }
 .drop-limits { color: var(--quiet-ink); }
+.sample-offer { margin: 0; padding: 1rem 0 0.4rem; color: var(--quiet-ink); text-align: center; }
+.sample-offer button { padding: 0; border: 0; border-radius: 4px; background: none; color: var(--accent-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .examples { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: 2rem 0 0; padding: 0; list-style: none; }
 .examples li { display: flex; align-items: center; gap: 0.7rem; padding: 0.4rem 0.4rem 0.4rem 1.1rem; border-radius: 99px; background: rgb(255 255 255 / 75%); }
 .examples del { color: var(--quiet-ink); }

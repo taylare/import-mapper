@@ -33,3 +33,4 @@ npm start
 ```
 
 Open http://localhost:3000.
+Choose "Try it with a messy sample file" to see it working straight away.

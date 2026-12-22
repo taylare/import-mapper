@@ -9,6 +9,7 @@ const PRODUCT_FIELDS = ['sku', 'name', 'price', 'stock'];
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const PUBLIC_FOLDER = path.join(import.meta.dirname, 'public');
 const PACKAGES_FOLDER = path.join(import.meta.dirname, 'node_modules');
+const SAMPLES_FOLDER = path.join(import.meta.dirname, '..', 'samples');
 
 class UserFacingError extends Error {
     constructor(status, message) {
@@ -36,6 +37,7 @@ export function createApp({ pythonServiceUrl, templatesFile }) {
     app.use(express.static(PUBLIC_FOLDER));
     app.use('/vendor/bootstrap', express.static(path.join(PACKAGES_FOLDER, 'bootstrap', 'dist')));
     app.use('/vendor/fonts', express.static(path.join(PACKAGES_FOLDER, '@fontsource-variable')));
+    app.use('/samples', express.static(SAMPLES_FOLDER));
 
     async function callPythonService(endpoint, requestOptions) {
         let response;
