@@ -35,6 +35,7 @@ function updateSummary(state) {
     showCount('#removed-count', empty + duplicates);
     // The tile only turns red while there is something to do
     document.querySelector('.summary-tiles .is-problem').classList.toggle('is-clear', problemCount === 0);
+    document.querySelector('#to-export-button').disabled = readyCount === 0;
 }
 
 function updateRow(rowElement, product) {

@@ -91,6 +91,21 @@
             <div class="screen-actions">
                 <button type="button" class="btn btn-quiet" data-go-to="match">Back to matching</button>
                 <span class="action-status"></span>
+                <button type="button" class="btn btn-primary" id="to-export-button">Continue to export</button>
+            </div>
+        </section>
+
+        <section id="screen-export" class="screen" hidden>
+            <h1 tabindex="-1">Export the clean file</h1>
+            <div class="panel export-panel">
+                <p class="export-count"><span id="export-count"></span> <span id="export-count-label"></span></p>
+                <p class="intro" id="export-summary"></p>
+                <button type="button" class="btn btn-primary btn-lg" id="download-button">Download CSV</button>
+            </div>
+            <div class="screen-actions">
+                <button type="button" class="btn btn-quiet" data-go-to="review">Back to review</button>
+                <span class="action-status"></span>
+                <button type="button" class="btn btn-outline" id="start-again-button">Start another file</button>
             </div>
         </section>
     </main>

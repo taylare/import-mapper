@@ -1,6 +1,7 @@
-import { analyseFile, cleanRows } from './api.js';
+import { analyseFile, cleanRows, exportCsv } from './api.js';
+import { countLabel } from './helpers.js';
 import { renderMatchScreen } from './matchScreen.js';
-import { renderReviewScreen } from './reviewScreen.js';
+import { countProblemProducts, getReadyProducts, renderReviewScreen } from './reviewScreen.js';
 
 const errorMessage = document.querySelector('#error-message');
 const fileInput = document.querySelector('#file-input');
@@ -103,6 +104,39 @@ async function cleanAndReview() {
     showScreen('review');
 }
 
+async function openExportScreen() {
+    await state.pendingRecheck;
+    const readyCount = getReadyProducts(state).length;
+    const problemCount = countProblemProducts(state);
+
+    if (readyCount === 0) {
+        throw new Error('No products are ready yet. Fix at least one row first.');
+    }
+
+    // Say what is being left out so missing products are never a surprise later
+    document.querySelector('#export-count').textContent = readyCount.toLocaleString('en-AU');
+    document.querySelector('#export-count-label').textContent = readyCount === 1
+        ? 'product ready'
+        : 'products ready';
+    document.querySelector('#export-summary').textContent = problemCount > 0
+        ? `${countLabel(problemCount, 'row')} still ${problemCount === 1 ? 'needs' : 'need'} fixing and will be left out.`
+        : 'Everything is clean, so nothing will be left out.';
+    showScreen('export');
+}
+
+async function downloadCsv() {
+    const csvBlob = await exportCsv(
+        state.fields,
+        getReadyProducts(state).map((product) => product.values)
+    );
+    const downloadLink = document.createElement('a');
+    downloadLink.href = URL.createObjectURL(csvBlob);
+    downloadLink.download = `${state.fileName.replace(/\.[^.]+$/, '')}_clean.csv`;
+    downloadLink.click();
+    // Some browsers read the file after click() returns, so wait before releasing it
+    setTimeout(() => URL.revokeObjectURL(downloadLink.href), 10000);
+}
+
 fileInput.addEventListener('change', () => openFile(fileInput.files[0]));
 
 dropArea.addEventListener('dragover', (event) => {
@@ -119,6 +153,14 @@ dropArea.addEventListener('drop', (event) => {
 document.querySelector('#clean-button').addEventListener('click', (event) => {
     runWithButton(event.currentTarget, cleanAndReview);
 });
+// Clicking a button ends any cell edit first, so its recheck is already waiting by now
+document.querySelector('#to-export-button').addEventListener('click', (event) => {
+    runWithButton(event.currentTarget, openExportScreen);
+});
+document.querySelector('#download-button').addEventListener('click', (event) => {
+    runWithButton(event.currentTarget, downloadCsv);
+});
+document.querySelector('#start-again-button').addEventListener('click', () => showScreen('upload'));
 
 for (const backButton of document.querySelectorAll('[data-go-to]')) {
     backButton.addEventListener('click', () => showScreen(backButton.dataset.goTo));

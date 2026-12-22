@@ -36,3 +36,7 @@ export async function cleanRows(cleanRequest) {
 export async function recheckProducts(fields, products) {
     return (await postJson('/api/recheck', { fields, products })).json();
 }
+
+export async function exportCsv(fields, products) {
+    return (await postJson('/api/export', { fields, products })).blob();
+}
