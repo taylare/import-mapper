@@ -175,6 +175,12 @@ h2 { margin-bottom: 1rem; font-size: 1.25rem; }
 .cell-note { display: block; margin-top: -0.3rem; padding: 0 0.9rem 0.2rem; color: var(--quiet-ink); font-size: 0.85rem; overflow-wrap: anywhere; white-space: pre-wrap; }
 .cell-note.is-problem { margin-top: 0.25rem; color: var(--problem); font-weight: 600; }
 
+.row-filter { display: inline-flex; margin-bottom: 1rem; padding: 5px; border-radius: 99px; background: rgb(255 255 255 / 75%); }
+.row-filter input { position: absolute; opacity: 0; }
+.row-filter span { display: block; padding: 0.5rem 1.2rem; border-radius: 99px; color: var(--quiet-ink); font-weight: 600; cursor: pointer; }
+.row-filter :checked + span { background: var(--ink); color: #fff; }
+.row-filter :focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+
 @media (max-width: 767px) {
     .steps { width: 100%; justify-content: space-between; }
     .steps li { padding-inline: 0.8rem; font-size: 0.92rem; }

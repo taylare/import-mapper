@@ -4,6 +4,7 @@ import { PRODUCT_FIELDS, createElement } from './helpers.js';
 const ROWS_PER_PAGE = 200;
 const reviewHead = document.querySelector('#review-head');
 const reviewBody = document.querySelector('#review-body');
+const rowFilter = document.querySelector('#row-filter');
 const showMoreButton = document.querySelector('#show-more');
 
 let visibleRowLimit = ROWS_PER_PAGE;
@@ -139,7 +140,9 @@ function createProductRow(state, product, showError) {
 }
 
 function renderRows(state, showError) {
-    const matchingProducts = state.products;
+    const matchingProducts = rowFilter.querySelector(':checked').value === 'issues'
+        ? state.products.filter((product) => product.isIncluded && hasIssues(product))
+        : state.products;
     const hiddenCount = matchingProducts.length - visibleRowLimit;
 
     // Thousands of inputs at once would make the page slow, so they are added in batches
@@ -147,6 +150,14 @@ function renderRows(state, showError) {
         ...matchingProducts.slice(0, visibleRowLimit)
             .map((product) => createProductRow(state, product, showError))
     );
+
+    if (matchingProducts.length === 0) {
+        const messageCell = createElement('td', 'p-4', 'No rows need fixing.');
+        const messageRow = createElement('tr');
+        messageCell.colSpan = state.fields.length + 2;
+        messageRow.append(messageCell);
+        reviewBody.append(messageRow);
+    }
 
     showMoreButton.hidden = hiddenCount <= 0;
     showMoreButton.textContent = `Show ${Math.min(hiddenCount, ROWS_PER_PAGE)} more rows`;
@@ -169,10 +180,15 @@ export function renderReviewScreen(state, showError) {
     }
 
     visibleRowLimit = ROWS_PER_PAGE;
+    rowFilter.querySelector('[value="all"]').checked = true;
     reviewHead.replaceChildren(headerRow);
     renderRows(state, showError);
     updateSummary(state);
 
+    rowFilter.onchange = () => {
+        visibleRowLimit = ROWS_PER_PAGE;
+        renderRows(state, showError);
+    };
     showMoreButton.onclick = () => {
         visibleRowLimit += ROWS_PER_PAGE;
         renderRows(state, showError);

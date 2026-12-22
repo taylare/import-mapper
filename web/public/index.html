@@ -76,6 +76,11 @@
                 <div class="is-problem"><dt>Need fixing</dt><dd id="problem-count"></dd></div>
                 <div><dt>Duplicate or empty, removed</dt><dd id="removed-count"></dd></div>
             </dl>
+            <fieldset class="row-filter" id="row-filter">
+                <legend class="visually-hidden">Rows to show</legend>
+                <label><input type="radio" name="row-filter" value="all" checked><span>All rows</span></label>
+                <label><input type="radio" name="row-filter" value="issues"><span>Needs fixing</span></label>
+            </fieldset>
             <div class="panel review-table-wrap">
                 <table class="review-table">
                     <thead id="review-head"></thead>
